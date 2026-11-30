@@ -79,3 +79,16 @@ eda_rulebook_activations_aiops:
     log_level: error
     restart_policy: never
     restart_on_project_update: false
+  - name: HCP Terraform Events
+    organization: Autodotes
+    project: EDA Demos
+    rulebook: hcp_tf_event_stream.yml
+    decision_environment: Default Decision Environment
+    event_streams:
+      - event_stream: HCP Terraform Event Stream
+        source_name: HCP Terraform Event Source
+    eda_credentials:
+      - Autodotes Controller
+    enabled: true
+    restart_policy: never
+    restart_on_project_update: true

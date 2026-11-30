@@ -21,3 +21,7 @@ eda_event_streams_aiops:
     organization: Autodotes
     credential_name: ServiceNow Webhook Token
     forward_events: true
+  - name: HCP Terraform Event Stream
+    organization: Autodotes
+    credential_name: HCP JWT Validator
+    forward_events: true

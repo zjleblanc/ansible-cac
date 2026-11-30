@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-11-19 — Codify HCP Terraform Event-Driven Ansible resources
+
+Exports the live HCP Terraform JWT event-stream stack from the platform into CaC so Terraform Cloud webhooks can drive EDA demos with JWKS-validated tokens.
+
+### Resources
+
+| Type | Name | Description | Domain | |
+|------|------|-------------|--------|------------|
+| EDA credential | HCP JWT Validator | app.terraform.io tokens | aiops | [🕵️](config/aiops/eda_credentials.yml#L95-L103) |
+| EDA event stream | HCP Terraform Event Stream | JWT-authenticated webhook for HCP Terraform events | aiops | [🕵️](config/aiops/eda_event_streams.yml#L24-L27) |
+| EDA rulebook activation | HCP Terraform Events | Processes HCP Terraform events via hcp_tf_event_stream.yml | aiops | [🕵️](config/aiops/eda_rulebook_activations.yml#L82-L94) |
+
 ## 2026-11-18 — Grant lab team use of the default decision environment
 
 Gives the lab team the Decision Environment Use role on the Default Decision Environment so AIOps rulebook activations can run there.
