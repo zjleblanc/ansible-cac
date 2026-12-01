@@ -172,7 +172,7 @@ controller_templates_aiops:
     credentials:
       - Gmail SMTP
     ask_variables_on_launch: true
-    opa_query_path: autodotes_policy/job_failure_notification
+    opa_query_path: aap/job_failure_notification
   - name: AO // Random Failure
     labels:
       - AIOps

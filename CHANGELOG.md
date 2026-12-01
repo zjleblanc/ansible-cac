@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-11-30 — Retarget OPA query paths to the aap policy package
+
+Points Controller OPA policy enforcement at the `aap` package instead of `autodotes_policy` so failure-notification and database-maintenance demos resolve against the current policy layout.
+
+### Changed
+- `AO // Failure Notification`: `opa_query_path` → `aap/job_failure_notification`.
+- `Policy Enforcement // Database Maintenance Demo`: `opa_namespace` and `opa_query_path` → `aap` / `aap/demo_database_maintenance`.
+
 ## 2026-11-19 — Codify HCP Terraform Event-Driven Ansible resources
 
 Exports the live HCP Terraform JWT event-stream stack from the platform into CaC so Terraform Cloud webhooks can drive EDA demos with JWKS-validated tokens.

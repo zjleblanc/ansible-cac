@@ -329,8 +329,8 @@ controller_templates_apps:
       - OPA (local)
     ask_variables_on_launch: true
     extra_vars:
-      opa_namespace: autodotes_policy
+      opa_namespace: aap
       opa_policy_name: demo_database_maintenance
       demo_target_environment: dev
       demo_change_ticket: CHG12345
-    opa_query_path: autodotes_policy/demo_database_maintenance
+    opa_query_path: aap/demo_database_maintenance
