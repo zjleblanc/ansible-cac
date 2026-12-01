@@ -22,7 +22,8 @@ ansible-playbook pb_aap_config.yml -e "domains=cloud" -e "skip_common=true"
 
 - Organizations, users, teams, authenticators, and authenticator maps
 - Execution environments, labels, and notification templates
-- Projects, credentials, inventories, and inventory sources used by multiple domains
+- Projects, credentials, credential input sources, inventories, and inventory sources used by multiple domains
+- Official Vault OIDC Lookup credential (shared external secret source)
 - Global Controller settings (e.g. Policy as Code / OPA integration)
 
 ## Scope to a single resource file
@@ -35,6 +36,7 @@ Each YAML file has a one-liner comment at the top. Resource tags (`--tags`) cont
 | `authenticators.yml` | `authenticators` | `ansible-playbook pb_aap_config.yml --tags authenticators` |
 | `credential_types.yml` | `credential_types` | `ansible-playbook pb_aap_config.yml --tags credential_types` |
 | `credentials.yml` | `credentials` | `ansible-playbook pb_aap_config.yml --tags credentials` |
+| `credential_input_sources.yml` | `credential_input_sources` | `ansible-playbook pb_aap_config.yml --tags credential_input_sources` |
 | `execution_environments.yml` | `execution_environments` | `ansible-playbook pb_aap_config.yml --tags execution_environments` |
 | `inventories.yml` | `inventories` | `ansible-playbook pb_aap_config.yml --tags inventories` |
 | `inventory_sources.yml` | `inventory_sources` | `ansible-playbook pb_aap_config.yml --tags inventory_sources` |

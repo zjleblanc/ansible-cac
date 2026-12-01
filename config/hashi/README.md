@@ -16,7 +16,7 @@ ansible-playbook pb_aap_config.yml -e "domains=hashi"
 
 - Terraform Mgmt project, HCP/Terraform inventories and sources
 - Terraform Cloud / backend credentials and credential types
-- Vault install/lookup/OIDC demo job templates and HashiCorp Vault credentials (including OIDC lookup + input sources)
+- Vault install/lookup/OIDC demo job templates and HashiCorp Vault credentials (Demo OIDC lookup + Allow/Deny input sources; official Vault OIDC Lookup lives in common)
 - Terraform deploy/configure workflows
 
 ## Scope to a single resource file

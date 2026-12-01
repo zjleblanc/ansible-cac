@@ -1,5 +1,22 @@
 # Changelog
 
+## 2026-12-01 — Share Vault OIDC Lookup and source AWS Sandbox from Vault
+
+Promotes the official Vault OIDC Lookup credential into `common` as a shared external secret source, wires AWS Sandbox access keys through credential input sources, and renames the hashi-domain demo lookup so Zero Trust OIDC demos stay domain-local.
+
+### Resources
+
+| Type | Name | Description | Domain | |
+|------|------|-------------|--------|------------|
+| Credential | Vault OIDC Lookup | Vault lookup for OIDC integration | common | [🕵️](config/common/credentials.yml#L197-L205) |
+| Credential input source | Vault OIDC Lookup → AWS Sandbox Credential (password) | Feeds the AWS secret access key from Vault into AWS Sandbox Credential | common | [🕵️](config/common/credential_input_sources.yml#L11-L17) |
+| | Vault OIDC Lookup → AWS Sandbox Credential (username) | Feeds the AWS access key ID from Vault into AWS Sandbox Credential | common | [🕵️](config/common/credential_input_sources.yml#L4-L10) |
+
+### Changed
+- Renamed hashi `Vault OIDC Lookup` to `Vault OIDC Lookup [Demo]` and retargeted its Allow/Deny input sources.
+- `AWS Sandbox Credential`: dropped static username/password inputs in favor of Vault-backed input sources.
+- Documented common credential input sources and the shared Vault OIDC Lookup in the common and hashi READMEs.
+
 ## 2026-11-30 — Retarget OPA query paths to the aap policy package
 
 Points Controller OPA policy enforcement at the `aap` package instead of `autodotes_policy` so failure-notification and database-maintenance demos resolve against the current policy layout.
@@ -518,9 +535,9 @@ Zero Trust demo that authenticates against HashiCorp Vault via OIDC and issues a
 |------|------|-------------|--------|------------|
 | Credential | Vault OIDC Allow | Generic token credential that receives the Vault OIDC allow-path client ID | hashi | [🕵️](config/hashi/credentials.yml#L119-L121) |
 | | Vault OIDC Deny | Generic token credential that receives the Vault OIDC deny-path client ID | hashi | [🕵️](config/hashi/credentials.yml#L122-L124) |
-| | Vault OIDC Lookup | Vault lookup for OIDC integration | hashi | [🕵️](config/hashi/credentials.yml#L110-L118) |
-| Credential input source | Vault OIDC Lookup → Vault OIDC Allow | Feeds the Autodotes org client ID from Vault OIDC Lookup into Vault OIDC Allow | hashi | [🕵️](config/hashi/credential_input_sources.yml#L4-L10) |
-| | Vault OIDC Lookup → Vault OIDC Deny | Feeds the Default org client ID from Vault OIDC Lookup into Vault OIDC Deny | hashi | [🕵️](config/hashi/credential_input_sources.yml#L11-L17) |
+| | Vault OIDC Lookup [Demo] | Vault lookup for OIDC integration | hashi | [🕵️](config/hashi/credentials.yml#L110-L118) |
+| Credential input source | Vault OIDC Lookup [Demo] → Vault OIDC Allow | Feeds the Autodotes org client ID from Vault OIDC Lookup [Demo] into Vault OIDC Allow | hashi | [🕵️](config/hashi/credential_input_sources.yml#L4-L10) |
+| | Vault OIDC Lookup [Demo] → Vault OIDC Deny | Feeds the Default org client ID from Vault OIDC Lookup [Demo] into Vault OIDC Deny | hashi | [🕵️](config/hashi/credential_input_sources.yml#L11-L17) |
 | Job template | Vault // OIDC // Demo | Demonstrate the Vault integration with AAP as an OIDC provider. Choose a credential based on expect… | hashi | [🕵️](config/hashi/job_templates.yml#L307-L318) |
 
 ### Changed
