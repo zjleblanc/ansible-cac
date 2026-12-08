@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-08 — Retarget AAP PAH credentials for gateway and container reachability
+
+Updates AAP-domain Private Automation Hub and EE build credential hosts so EE workflows hit Hub through the gateway hostname and in-cluster jobs resolve Hub via the container host alias.
+
+### Changed
+- `Execution Environment Builds`: `ee_ah_host` → `ansible.autodotes.com`.
+- `Private Automation Hub [hubber]` and `Private Automation Hub [builder]`: `pah_host` → `host.containers.internal`.
+- Removed stale `CONTINUE HERE` placeholder in [`config/aap/credentials.yml`](config/aap/credentials.yml).
+
 ## 2026-12-01 — Share Vault OIDC Lookup and source AWS Sandbox from Vault
 
 Promotes the official Vault OIDC Lookup credential into `common` as a shared external secret source, wires AWS Sandbox access keys through credential input sources, and renames the hashi-domain demo lookup so Zero Trust OIDC demos stay domain-local.
