@@ -217,3 +217,14 @@ controller_templates_linux:
     execution_environment: ee-default
     job_type: run
     job_slice_count: 1
+  - name: Linux // Factotum Scan
+    organization: Autodotes
+    labels:
+      - Linux
+    project: Autodotes
+    playbook: playbooks/factotum/pb_factotum_collector.yml
+    inventory: Autodotes Lab
+    execution_environment: ee-default
+    credentials:
+      - AAP (id_rsa)
+      - Git Commit Signer

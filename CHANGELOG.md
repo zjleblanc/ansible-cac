@@ -1,5 +1,19 @@
 # Changelog
 
+## 2026-12-08 — Add Factotum Scan with Vault-backed Git commit signing
+
+Schedules a daily Linux Factotum collector that can push signed Git commits, sourcing the GPG private key from Vault via a shared commit-signing credential type.
+
+### Resources
+
+| Type | Name | Description | Domain | |
+|------|------|-------------|--------|------------|
+| Credential | Git Commit Signer | GPG private key and git author identity for signing automated commits | common | [🕵️](config/common/credentials.yml#L136-L142) |
+| Credential input source | Vault OIDC Lookup → Git Commit Signer (gpg_private_key) | Feeds the GPG private key from Vault into Git Commit Signer | common | [🕵️](config/common/credential_input_sources.yml#L18-L24) |
+| Credential type | Git Commit Signing | GPG private key and git author identity for signing automated commits. Optional GitHub deploy key… | common | [🕵️](config/common/credential_types.yml#L286-L329) |
+| Job template | Linux // Factotum Scan | Runs Factotum collector against Autodotes Lab with signed Git commits | linux | [🕵️](config/linux/job_templates.yml#L220-L230) |
+| Schedule | Linux // Factotum Scan // Daily 6am | Run Factotum Scan every morning at 6:00 America/Chicago | linux | [🕵️](config/linux/schedules.yml#L5-L8) |
+
 ## 2026-12-08 — Retarget AAP PAH credentials for gateway and container reachability
 
 Updates AAP-domain Private Automation Hub and EE build credential hosts so EE workflows hit Hub through the gateway hostname and in-cluster jobs resolve Hub via the container host alias.
