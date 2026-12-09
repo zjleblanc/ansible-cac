@@ -228,3 +228,6 @@ controller_templates_linux:
     credentials:
       - AAP (id_rsa)
       - Git Commit Signer
+    extra_vars:
+      factotum_organization: Autodotes
+      factotum_organization_id: 2
