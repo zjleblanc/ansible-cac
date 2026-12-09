@@ -17,3 +17,13 @@ controller_projects_linux:
     scm_url: https://github.com/ericcames/aap.dailydemo.linux.git
     scm_branch: main
     default_environment: ee-default
+  - name: Factotum
+    organization: Autodotes
+    description: Factotum collector and related Linux automation
+    scm_type: git
+    scm_url: https://github.com/zjleblanc/ansible-factotum.git
+    scm_branch: main
+    scm_clean: "no"
+    scm_delete_on_update: "no"
+    scm_update_on_launch: "no"
+    default_environment: ee-default

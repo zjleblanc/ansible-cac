@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-12-08 — Move Factotum Scan onto dedicated Factotum project
+
+Points Linux Factotum Scan at its own SCM project (`zjleblanc/ansible-factotum`) instead of the shared Autodotes repo.
+
+### Resources
+
+| Type | Name | Description | Domain | |
+|------|------|-------------|--------|------------|
+| Project | Factotum | Factotum collector and related Linux automation | linux | [🕵️](config/linux/projects.yml#L20-L29) |
+
+### Changed
+- `Linux // Factotum Scan`: `project` → `Factotum`; `playbook` → `collector/pb_factotum_collector.yml`.
+
 ## 2026-12-08 — Add Factotum Scan with Vault-backed Git commit signing
 
 Schedules a daily Linux Factotum collector that can push signed Git commits, sourcing the GPG private key from Vault via a shared commit-signing credential type.

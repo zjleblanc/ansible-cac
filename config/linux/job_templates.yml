@@ -221,8 +221,8 @@ controller_templates_linux:
     organization: Autodotes
     labels:
       - Linux
-    project: Autodotes
-    playbook: playbooks/factotum/pb_factotum_collector.yml
+    project: Factotum
+    playbook: collector/pb_factotum_collector.yml
     inventory: Autodotes Lab
     execution_environment: ee-default
     credentials:
