@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-12-08 — Run Factotum Scan every 3 hours
+
+Replaces the daily morning Factotum Scan schedule with a 3-hour interval so the collector stays fresher between runs.
+
+### Resources
+
+| Type | Name | Description | Domain | |
+|------|------|-------------|--------|------------|
+| Schedule | Linux // Factotum Scan // Every 3 Hours | Run Factotum Scan every 3 hours | linux | [🕵️](config/linux/schedules.yml#L5-L8) |
+
+### Removed
+- `Linux // Factotum Scan // Daily 6am`
+
 ## 2026-12-08 — Move Factotum Scan onto dedicated Factotum project
 
 Points Linux Factotum Scan at its own SCM project (`zjleblanc/ansible-factotum`) instead of the shared Autodotes repo.
