@@ -1,5 +1,20 @@
 # Changelog
 
+## 2026-12-10 — Retarget Controller Credential for container networking
+
+Points the shared Controller API credential at the container host alias and renames its vault token variable so in-cluster jobs can reach AAP without the public gateway hostname.
+
+### Changed
+- `Controller Credential`: `host` → `https://host.containers.internal`; oauth token var → `controller_credential_aap_token`.
+- Renamed vault placeholder `controller_credential_aap25_token` to `controller_credential_aap_token` in the redacted secrets template.
+
+## 2026-12-10 — Run Factotum Scan every 6 hours
+
+Widens the Factotum Scan schedule from every 3 hours to every 6 hours.
+
+### Changed
+- `Linux // Factotum Scan // Every 3 Hours`: schedule interval → 6 hours.
+
 ## 2026-12-08 — Run Factotum Scan every 3 hours
 
 Replaces the daily morning Factotum Scan schedule with a 3-hour interval so the collector stays fresher between runs.
