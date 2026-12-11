@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-12-11 — Refresh apps Kasa schedules and drop Dynamic DNS
+
+Simplifies outdoor and Christmas light schedule names, refreshes the Christmas Kasa device list and morning off time, and removes the disabled Dynamic DNS schedule from apps.
+
+### Changed
+- Renamed outdoor and Christmas light schedules to drop clock-time suffixes from the names.
+- Christmas on/off `kasa_devices` → Front Yard Lights, Window Tree, and Front Yard Slot (on schedule leaves Front Yard Slot disabled).
+- `Turn off Christmas Lights`: morning off hour → 7:00 America/Chicago.
+
+### Removed
+- `Dynamic DNS Updates [15m]`
+
 ## 2026-12-10 — Retarget Controller Credential for container networking
 
 Points the shared Controller API credential at the container host alias and renames its vault token variable so in-cluster jobs can reach AAP without the public gateway hostname.
