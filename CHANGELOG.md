@@ -1,5 +1,26 @@
 # Changelog
 
+## 2026-12-14 — Add TP-Link Kasa cloud credentials for smart devices
+
+Adds a TP-Link Kasa/Tapo cloud credential type that injects `KASA_USERNAME` / `KASA_PASSWORD`, plus a credential instance wired to all apps Kasa job templates so newer cloud-auth devices can run without per-task credentials.
+
+### Resources
+
+| Type | Name | Description | Domain | |
+|------|------|-------------|--------|------------|
+| Credential | TP-Link Kasa | TP-Link Kasa/Tapo cloud account for smart device authentication | apps | [🕵️](config/apps/credentials.yml#L51-L57) |
+| Credential type | TP-Link Kasa Cloud | TP-Link Kasa/Tapo cloud account used to authenticate with newer smart devices | apps | [🕵️](config/apps/credential_types.yml#L95-L114) |
+
+### Secrets
+
+| Component | Variable | Credential |
+|-----------|----------|------------|
+| Controller | controller_credential_kasa_password | [TP-Link Kasa](config/apps/credentials.yml#L51-L57) |
+| | controller_credential_kasa_username | [TP-Link Kasa](config/apps/credentials.yml#L51-L57) |
+
+### Changed
+- Attached `TP-Link Kasa` to all six apps Kasa job templates.
+
 ## 2026-12-11 — Refresh apps Kasa schedules and drop Dynamic DNS
 
 Simplifies outdoor and Christmas light schedule names, refreshes the Christmas Kasa device list and morning off time, and removes the disabled Dynamic DNS schedule from apps.

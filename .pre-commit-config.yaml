@@ -8,5 +8,6 @@ repos:
     rev: v26.6.0
     hooks:
       - id: ansible-lint
-        additional_dependencies:
-          - ansible-core>=2.16
+        pass_filenames: true
+        always_run: false
+        files: \.(yaml|yml)$

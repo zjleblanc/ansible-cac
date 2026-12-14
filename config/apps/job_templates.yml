@@ -251,6 +251,7 @@ controller_templates_apps:
     execution_environment: ee-default
     credentials:
       - AAP (zach)
+      - TP-Link Kasa
     job_type: run
     job_slice_count: 1
     ask_verbosity_on_launch: true
@@ -263,6 +264,7 @@ controller_templates_apps:
     execution_environment: ee-default
     credentials:
       - AAP (zach)
+      - TP-Link Kasa
     job_type: run
     job_slice_count: 1
     extra_vars:
@@ -276,6 +278,7 @@ controller_templates_apps:
     execution_environment: ee-default
     credentials:
       - AAP (zach)
+      - TP-Link Kasa
     job_type: run
     job_slice_count: 1
     extra_vars:
@@ -289,6 +292,7 @@ controller_templates_apps:
     execution_environment: ee-default
     credentials:
       - AAP (zach)
+      - TP-Link Kasa
     job_type: run
     job_slice_count: 1
     extra_vars:
@@ -302,6 +306,7 @@ controller_templates_apps:
     execution_environment: ee-default
     credentials:
       - AAP (zach)
+      - TP-Link Kasa
     job_type: run
     job_slice_count: 1
     extra_vars:
@@ -315,6 +320,7 @@ controller_templates_apps:
     execution_environment: ee-default
     credentials:
       - AAP (id_rsa)
+      - TP-Link Kasa
     ask_variables_on_launch: true
   - name: Policy Enforcement // Database Maintenance Demo
     organization: Autodotes
