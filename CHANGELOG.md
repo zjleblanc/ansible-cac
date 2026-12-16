@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-16 — Set Christmas light schedules for Dec 2026–Jan 2027
+
+Retargets the seasonal Christmas light on/off schedules to run from 1 December 2026 through 31 January 2027 (America/Chicago).
+
+### Changed
+- `Turn on Christmas Lights` / `Turn off Christmas Lights`: `DTSTART` → 2026-12-01; add `UNTIL` 2027-01-31.
+
 ## 2026-12-14 — Add TP-Link Kasa cloud credentials for smart devices
 
 Adds a TP-Link Kasa/Tapo cloud credential type that injects `KASA_USERNAME` / `KASA_PASSWORD`, plus a credential instance wired to all apps Kasa job templates so newer cloud-auth devices can run without per-task credentials.

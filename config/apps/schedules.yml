@@ -28,7 +28,7 @@ controller_schedules_apps:
   - name: Turn on Christmas Lights
     description: Manage Christmas light state (turn on at sunset)
     unified_job_template: Kasa // Manage Device State
-    rrule: DTSTART;TZID=America/Chicago:20241206T100000 RRULE:FREQ=DAILY;INTERVAL=1;BYHOUR=17;BYMINUTE=30
+    rrule: DTSTART;TZID=America/Chicago:20261201T100000 RRULE:FREQ=DAILY;INTERVAL=1;UNTIL=20270131T235959;BYHOUR=17;BYMINUTE=30
     disabled: true
     extra_data:
       kasa_devices:
@@ -43,7 +43,7 @@ controller_schedules_apps:
   - name: Turn off Christmas Lights
     description: Manage Christmas light state (turn off at sunrise)
     unified_job_template: Kasa // Manage Device State
-    rrule: DTSTART;TZID=America/Chicago:20241206T100000 RRULE:FREQ=DAILY;INTERVAL=1;BYHOUR=7;BYMINUTE=0
+    rrule: DTSTART;TZID=America/Chicago:20261201T100000 RRULE:FREQ=DAILY;INTERVAL=1;UNTIL=20270131T235959;BYHOUR=7;BYMINUTE=0
     disabled: true
     extra_data:
       kasa_devices:
