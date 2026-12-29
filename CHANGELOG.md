@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-29 — Add keep-last version window to Hub collection delete utility
+
+Adds a `--keep-last N` / `keep_last` window that keeps the N highest versions of each in-focus collection per repository and deletes the rest. The version window is now one set per run: a date range (`since` / `before`) or `keep_last`, never both.
+
+### Changed
+- `utils/delete_hub_collections.py`: `--keep-last` / `-k` (and config `keep_last`) with semantic version ordering; pre-releases are ignored by default (not counted toward N, never deleted) unless `--pre` / `pre` is set; rejects mixing keep-last with since/before; a CLI window replaces the config window; interactive prompt offers any / date range / keep last N; summary lists versions kept per collection.
+- `utils/delete_hub_collections.ex.toml`: document the two mutually exclusive window options (date range vs `keep_last` + `pre`).
+
 ## 2026-12-29 — Add before-date window to Hub collection delete utility
 
 Adds an exclusive `--before` / `before` date so operators can target a closed sync window (for example all of November via `--since 2026-11-01 --before 2026-12-01`).

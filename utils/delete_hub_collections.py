@@ -3,7 +3,8 @@
 """Delete collection versions from selected Automation Hub repositories.
 
 Flow: list repositories -> multi-select -> optional include/exclude globs
-(``namespace.collection``) -> optional "since" / "before" dates -> summary -> confirm
+(``namespace.collection``) -> optional version window (since/before dates OR
+keep-last N) -> summary -> confirm
 -> remove content from each repository.
 
 Removal is **repository-scoped**: each selected repository gets a new
@@ -23,6 +24,9 @@ Usage:
 
     # Only versions synced during November 2026
     ./utils/delete_hub_collections.py -r community --since 2026-11-01 --before 2026-12-01
+
+    # Prune: keep the 3 highest versions of each collection, delete the rest
+    ./utils/delete_hub_collections.py -r community --include 'community.*' --keep-last 3
 
     # Inputs from a config file (see delete_hub_collections.ex.toml)
     ./utils/delete_hub_collections.py --config my_cleanup.toml --dry-run
@@ -56,6 +60,19 @@ Env vars (same as the config-as-code process, see README.md):
     PAGE_SIZE             optional  Starting page size for content listing
                                      (default: 100; halved automatically on
                                      gateway timeouts, down to 10)
+
+Version window: pick ONE per run -- a date window (``since`` and/or
+``before``) or ``keep_last``. Mixing them is an error. A window set on the
+command line replaces any window in the config file.
+
+keep_last semantics: for each collection in focus (after include/exclude),
+independently in each selected repository, the N highest versions by
+semantic version order are kept and all older versions are deleted.
+By default pre-releases (e.g. 2.0.0-rc1) are ignored: they neither count
+toward N nor get deleted. With ``--pre`` / ``pre = true`` they are treated
+like any other version (ranked below their release, e.g. 2.0.0-rc1 < 2.0.0),
+so they count toward N and older ones are deleted. ``pre`` only applies to
+keep_last.
 
 Date semantics: dates are compared against each collection version content
 unit's ``pulp_created`` timestamp (when Hub first downloaded/uploaded that
@@ -501,6 +518,23 @@ def prompt_date(label: str, question: str, allow_future: bool,
             log_warn(str(e))
 
 
+def prompt_window_mode() -> str:
+    while True:
+        text = ask("Version window: (a)ny version, (d)ate range, or (k)eep only the latest versions (default a): ", "a")
+        choice = text.lower()[:1]
+        if choice in ("a", "d", "k"):
+            return {"a": "any", "d": "dates", "k": "keep"}[choice]
+        log_warn("enter a, d or k")
+
+
+def prompt_keep_last() -> int:
+    while True:
+        text = ask("Keep how many of the highest versions per collection? ")
+        if text.isdigit() and int(text) >= 1:
+            return int(text)
+        log_warn("enter a whole number >= 1")
+
+
 def check_range(since: dt.date | None, before: dt.date | None) -> None:
     if since and before and before <= since:
         raise ValueError(f"before ({before.isoformat()}) must be later than since "
@@ -534,16 +568,44 @@ def parse_ts(value: str) -> dt.datetime:
     return dt.datetime.fromisoformat(value.replace("Z", "+00:00"))
 
 
+_SEMVER = re.compile(r"^v?(\d+(?:\.\d+)*)(?:-([0-9A-Za-z.\-]+))?(?:\+[0-9A-Za-z.\-]+)?$")
+
+
+def _ident_key(part: str):
+    return (0, int(part), "") if part.isdigit() else (1, 0, part)
+
+
+def is_prerelease(v: str) -> bool:
+    key = version_key(v)
+    return key[0] == 0 and key[2] == 0
+
+
 def version_key(v: str):
-    """Sort semver-ish strings sensibly without third-party libs."""
-    return [(0, int(p)) if p.isdigit() else (1, p) for p in re.split(r"[.\-+]", v)]
+    """Semantic version sort key (stdlib only).
+
+    Release > its pre-releases; numeric pre-release identifiers compare
+    numerically and rank below alphanumeric ones; build metadata is ignored.
+    Non-semver strings fall back to a natural sort after all valid versions.
+    """
+    m = _SEMVER.match(v.strip())
+    if not m:
+        return (1, tuple(_ident_key(p) for p in re.split(r"[.\-+]", v)), 0, ())
+    core = tuple(int(n) for n in m.group(1).split("."))
+    core += (0,) * (3 - len(core))  # 1.2 == 1.2.0
+    pre = m.group(2)
+    if pre is None:
+        return (0, core, 1, ())
+    return (0, core, 0, tuple(_ident_key(p) for p in pre.split(".")))
 
 
 def collect_targets(client: HubClient, repo: dict, include: list[str], exclude: list[str],
-                    since: dt.datetime | None, before: dt.datetime | None) -> list[dict]:
+                    since: dt.datetime | None, before: dt.datetime | None,
+                    keep_last: int | None, pre: bool = False
+                    ) -> tuple[list[dict], dict[str, dict[str, list[str]]]]:
+    """Return (rows to delete, {fqcn: {"keep": [...], "skipped_pre": [...]}})."""
     version_href = repo.get("latest_version_href")
     if not version_href:
-        return []
+        return [], {}
     rows = client.list_all(
         f"{client.pulp}content/ansible/collection_versions/",
         {
@@ -566,23 +628,42 @@ def collect_targets(client: HubClient, repo: dict, include: list[str], exclude: 
         row["fqcn"] = fqcn
         out.append(row)
     out.sort(key=lambda r: (r["fqcn"], version_key(r["version"])))
-    return out
+    kept: dict[str, dict[str, list[str]]] = {}
+    if keep_last:
+        grouped: dict[str, list[dict]] = defaultdict(list)
+        for row in out:
+            grouped[row["fqcn"]].append(row)  # already ascending by version
+        out = []
+        for fqcn, versions in grouped.items():
+            skipped = []
+            if not pre:
+                skipped = [r["version"] for r in versions if is_prerelease(r["version"])]
+                versions = [r for r in versions if not is_prerelease(r["version"])]
+            out.extend(versions[:-keep_last])
+            kept[fqcn] = {"keep": [r["version"] for r in versions[-keep_last:]], "skipped_pre": skipped}
+    return out, kept
 
 
 # --------------------------------------------------------------------------- #
 # Summary / delete
 # --------------------------------------------------------------------------- #
-def print_summary(plan: list[tuple[dict, list[dict]]], include, exclude, since_date, before_date,
-                  show_all: bool, orphan_cleanup: bool) -> int:
+def print_summary(plan: list[tuple[dict, list[dict], dict]], include, exclude,
+                  since_date, before_date, keep_last, pre: bool, show_all: bool, orphan_cleanup: bool) -> int:
     heading("Delete summary")
     log_info(f"include : {', '.join(include) if include else '(all collections)'}")
     log_info(f"exclude : {', '.join(exclude) if exclude else '(none)'}")
-    log_info(f"since   : {since_date.isoformat() + ' 00:00 local, inclusive' if since_date else '(any date)'}")
-    log_info(f"before  : {before_date.isoformat() + ' 00:00 local, exclusive' if before_date else '(any date)'}")
-    if since_date or before_date:
+    if keep_last:
+        log_info(f"window  : keep the {keep_last} highest version(s) of each collection, per repository")
+        log_info("          pre-releases " + (f"included (count toward the {keep_last} kept, older ones deleted)" if pre
+                                              else "ignored (not counted, never deleted; use --pre to include)"))
+    elif since_date or before_date:
+        log_info(f"since   : {since_date.isoformat() + ' 00:00 local, inclusive' if since_date else '(any date)'}")
+        log_info(f"before  : {before_date.isoformat() + ' 00:00 local, exclusive' if before_date else '(any date)'}")
         log_info("          (compared against each version's pulp_created)")
+    else:
+        log_info("window  : (none; every matching version)")
     total = 0
-    for repo, rows in plan:
+    for repo, rows, kept in plan:
         total += len(rows)
         grouped: dict[str, list[str]] = defaultdict(list)
         for r in rows:
@@ -595,11 +676,17 @@ def print_summary(plan: list[tuple[dict, list[dict]]], include, exclude, since_d
         limit = len(items) if show_all else 25
         for fqcn, versions in items[:limit]:
             shown = versions if show_all or len(versions) <= 8 else versions[:4] + ["..."] + versions[-3:]
-            print(f"    - {fqcn}: {', '.join(shown)}")
+            keep_note = ""
+            if fqcn in kept:
+                notes = [f"keep {', '.join(kept[fqcn]['keep'])}"] if kept[fqcn]["keep"] else []
+                if kept[fqcn]["skipped_pre"]:
+                    notes.append(f"pre-releases untouched: {', '.join(kept[fqcn]['skipped_pre'])}")
+                keep_note = f"  {Color.GREEN}({'; '.join(notes)}){Color.RESET}"
+            print(f"    - {fqcn}: {', '.join(shown)}{keep_note}")
         if len(items) > limit:
             print(f"    ... and {len(items) - limit} more collection(s) (use --show-all)")
     print(f"\n  {Color.BOLD}Total: {total} collection version(s) "
-          f"from {sum(1 for _, r in plan if r)} repository(ies){Color.RESET}")
+          f"from {sum(1 for _, r, _ in plan if r)} repository(ies){Color.RESET}")
     if orphan_cleanup and total:
         log_info("orphan cleanup will run afterwards (frees disk for content no longer in any repo version)")
     return total
@@ -631,6 +718,8 @@ CONFIG_KEYS = {
     "exclude": (list, str),
     "since": (str, dt.date, int),
     "before": (str, dt.date, int),
+    "keep_last": int,
+    "pre": bool,
     # behavior
     "prompt_filters": bool,
     "show_all": bool,
@@ -681,6 +770,13 @@ def load_config(path: str) -> dict:
             errors.append(f"'{key}': unexpected type {type(value).__name__}")
         elif isinstance(value, list) and not all(isinstance(v, str) for v in value):
             errors.append(f"'{key}': list items must be strings")
+    if "keep_last" in cfg and cfg["keep_last"] is not None:
+        if isinstance(cfg["keep_last"], bool) or cfg["keep_last"] < 1:
+            errors.append("'keep_last': must be an integer >= 1")
+        if cfg.get("since") is not None or cfg.get("before") is not None:
+            errors.append("'keep_last' cannot be combined with 'since'/'before' (one window per run)")
+    if cfg.get("pre") and (cfg.get("since") is not None or cfg.get("before") is not None):
+        errors.append("'pre' only applies to 'keep_last', not 'since'/'before'")
     if errors:
         raise SystemExit(f"{path}:\n  " + "\n  ".join(errors))
     # TOML turns a bare 2026-12-01 into a date; JSON may carry 20261201 as an int
@@ -776,11 +872,17 @@ def main() -> int:
                         help="namespace.collection glob(s) to exclude, e.g. 'ansible.posix'")
     parser.add_argument("-s", "--since", help="Only versions synced on/after this date (YYYY-MM-DD; loose formats accepted)")
     parser.add_argument("-b", "--before", help="Only versions synced before this date, exclusive (same formats as --since)")
+    parser.add_argument("-k", "--keep-last", type=int, metavar="N",
+                        help="Keep the N highest versions of each collection (per repository) and delete the rest; "
+                             "cannot be combined with --since/--before")
+    parser.add_argument("--pre", action="store_true",
+                        help="With --keep-last: count pre-releases toward N and delete older ones "
+                             "(default: pre-releases are ignored and never deleted)")
     filters = parser.add_mutually_exclusive_group()
     filters.add_argument("--no-prompt-filters", dest="prompt_filters", action="store_false", default=None,
-                         help="Do not prompt for include/exclude/since/before when not given")
+                         help="Do not prompt for include/exclude/window when not given")
     filters.add_argument("--prompt-filters", dest="prompt_filters", action="store_true",
-                         help="Prompt for include/exclude/since/before when not given (default without --config)")
+                         help="Prompt for include/exclude/window when not given (default without --config)")
     parser.add_argument("--show-all", action="store_true", help="List every matched version in the summary")
     parser.add_argument("--orphan-cleanup", action="store_true",
                         help="Run Pulp orphan cleanup after removal to reclaim disk space")
@@ -806,8 +908,20 @@ def main() -> int:
     wanted_repos = split_patterns(args.repository) if args.repository else as_list(cfg.get("repositories"))
     include = split_patterns(args.include) if args.include else as_list(cfg.get("include"))
     exclude = split_patterns(args.exclude) if args.exclude else as_list(cfg.get("exclude"))
-    since_text = args.since or cfg.get("since")
-    before_text = args.before or cfg.get("before")
+    # Version window: one set per run. A window given on the CLI replaces the
+    # config file's window entirely (so CLI --keep-last overrides config since).
+    if args.keep_last is not None and (args.since or args.before):
+        parser.error("--keep-last cannot be combined with --since/--before (one window per run)")
+    if args.keep_last is not None and args.keep_last < 1:
+        parser.error("--keep-last must be >= 1")
+    if args.pre and (args.since or args.before):
+        parser.error("--pre only applies to --keep-last, not --since/--before")
+    if args.since or args.before or args.keep_last is not None:
+        since_text, before_text, keep_last = args.since, args.before, args.keep_last
+        pre = args.pre
+    else:
+        since_text, before_text, keep_last = cfg.get("since"), cfg.get("before"), cfg.get("keep_last")
+        pre = args.pre or cfg.get("pre", False)
     show_all = args.show_all or cfg.get("show_all", False)
     orphan_cleanup = args.orphan_cleanup or cfg.get("orphan_cleanup", False)
     dry_run = args.dry_run or cfg.get("dry_run", False)
@@ -852,30 +966,41 @@ def main() -> int:
         selected = prompt_repositories(repos)
 
     # 2. Include / exclude
-    if interactive_filters and not (include and exclude and since_text and before_text):
+    window_given = bool(since_text or before_text or keep_last)
+    if interactive_filters and not (include and exclude and window_given):
         heading("Filters (press Enter to skip)")
     if not include and interactive_filters:
         include = prompt_patterns("Limit to", "community.*, ansible.posix")
     if not exclude and interactive_filters:
         exclude = prompt_patterns("Exclude", "community.general, cisco.*")
 
-    # 3. Since / before
+    # 3. Version window: since/before dates OR keep-last N
     since_date: dt.date | None = None
     before_date: dt.date | None = None
     tty = sys.stdin.isatty()
     try:
-        if since_text:
-            since_date = resolve_date(since_text, "since", interactive=tty)
+        if window_given:
+            if since_text:
+                since_date = resolve_date(since_text, "since", interactive=tty)
+            if before_text:
+                before_date = resolve_date(before_text, "before", interactive=tty, allow_future=True)
+                check_range(since_date, before_date)
         elif interactive_filters:
-            since_date = prompt_date("since", "Only delete versions synced since", allow_future=False)
-        if before_text:
-            before_date = resolve_date(before_text, "before", interactive=tty, allow_future=True)
-            check_range(since_date, before_date)
-        elif interactive_filters:
-            before_date = prompt_date("before", "Only delete versions synced before",
-                                      allow_future=True, after=since_date)
+            mode = prompt_window_mode()
+            if mode == "dates":
+                since_date = prompt_date("since", "Only delete versions synced since", allow_future=False)
+                before_date = prompt_date("before", "Only delete versions synced before",
+                                          allow_future=True, after=since_date)
+            elif mode == "keep":
+                keep_last = prompt_keep_last()
+                if not pre:
+                    pre = ask(f"Count pre-releases among the {keep_last} kept version(s)? (yes/no, default no): ",
+                              "no").lower() in ("y", "yes")
     except ValueError as e:
         log_fail(str(e))
+        return 1
+    if pre and not keep_last:
+        log_fail("--pre / pre only applies to keep-last; no keep-last window was chosen")
         return 1
 
     def local_midnight(d: dt.date | None) -> dt.datetime | None:
@@ -883,18 +1008,18 @@ def main() -> int:
 
     # 4. Gather + summarize
     heading("Scanning repositories")
-    plan: list[tuple[dict, list[dict]]] = []
+    plan: list[tuple[dict, list[dict], dict]] = []
     try:
         for repo in selected:
-            rows = collect_targets(client, repo, include, exclude,
-                                   local_midnight(since_date), local_midnight(before_date))
+            rows, kept = collect_targets(client, repo, include, exclude,
+                                         local_midnight(since_date), local_midnight(before_date), keep_last, pre)
             log_info(f"{repo['name']}: {len(rows)} matching version(s)")
-            plan.append((repo, rows))
+            plan.append((repo, rows, kept))
     except ApiError as e:
         log_fail(str(e))
         return 1
 
-    total = print_summary(plan, include, exclude, since_date, before_date, show_all, orphan_cleanup)
+    total = print_summary(plan, include, exclude, since_date, before_date, keep_last, pre, show_all, orphan_cleanup)
     if total == 0:
         log_info("nothing to delete")
         return 0
@@ -911,7 +1036,7 @@ def main() -> int:
     # 6. Delete
     heading("Removing content")
     failures = 0
-    for repo, rows in plan:
+    for repo, rows, _ in plan:
         if not rows:
             continue
         try:

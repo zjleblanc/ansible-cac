@@ -25,7 +25,11 @@ repositories = ["community", "staging"]
 include = ["community.*", "ansible.posix"]
 exclude = ["community.general", "community.crypto"]
 
-# Date window, compared against when Hub first synced each version (pulp_created).
+# --- Version window: choose ONE per run -----------------------------------------
+# Either a date window (since and/or before) OR keep_last. Setting both is an
+# error. A window passed on the command line replaces the window set here.
+#
+# Option A - date window, compared against when Hub first synced each version (pulp_created).
 # since  = on/after local midnight of this date (inclusive)
 # before = before local midnight of this date (exclusive); must be later than since
 # A bare TOML date (2026-12-01) is preferred; loose strings like "12/1/2026" or
@@ -33,8 +37,31 @@ exclude = ["community.general", "community.crypto"]
 since = 2026-12-01
 # before = 2027-01-01
 
+# Option B - keep only the latest versions of each collection in focus, per
+# repository, and delete the rest. "Latest" is semantic version order, so
+# 3.10.0 is newer than 3.9.0.
+#
+#   keep_last = how many versions to keep per collection (1 or more)
+#   pre       = whether pre-releases (e.g. 4.0.0-rc1) take part (default false);
+#               only valid together with keep_last
+#
+# Example: a repository holds community.docker
+#     3.0.0  3.1.0  3.9.0  3.10.0  4.0.0-rc1
+#
+#   keep_last = 2, pre = false (default)
+#     keep:    3.9.0, 3.10.0
+#     delete:  3.0.0, 3.1.0
+#     ignored: 4.0.0-rc1   (pre-releases are neither kept nor deleted; they stay)
+#
+#   keep_last = 2, pre = true
+#     keep:    3.10.0, 4.0.0-rc1
+#     delete:  3.0.0, 3.1.0, 3.9.0
+#
+# keep_last = 2
+# pre = false
+
 # --- Behavior ---------------------------------------------------------------
-prompt_filters = false   # true = prompt for include/exclude/since/before when not set here
+prompt_filters = false   # true = prompt for include/exclude/window when not set here
 show_all = false         # list every matched version in the summary
 orphan_cleanup = false   # run Pulp orphan cleanup afterwards (Hub-wide) to free disk
 dry_run = true           # summary only; set false (or omit) to allow deletion
