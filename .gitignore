@@ -4,6 +4,7 @@
 staging/
 **/*secrets.yml
 **/vault.yml
+utils/*.local.toml
 scripts
 docs/mkdocs/assets/mermaid.min.js
 

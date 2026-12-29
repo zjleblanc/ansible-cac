@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-29 — Add Automation Hub collection delete utility
+
+Adds a standalone script to bulk-remove collection versions from chosen Automation Hub repositories, with glob include/exclude filters and an optional "synced since" date, showing a summary before confirmation. Removals are repository-scoped (Pulp `modify/`), unlike Galaxy v3 version DELETE.
+
+### Added
+- `utils/delete_hub_collections.py`: Python (stdlib-only) CLI that lists Hub collection repositories, multi-selects targets, applies optional `namespace.collection` include/exclude globs and a since date, then removes matching versions per repository. Supports `--dry-run`, `--show-all`, `--orphan-cleanup`, `--test-connection`, and `--config` (`.toml` / `.json`). Content listing retries and shrinks page size on Gateway 502/503/504 timeouts.
+- `utils/delete_hub_collections.ex.toml`: example input file covering every supported key.
+
+### Changed
+- `.gitignore`: ignore `utils/*.local.toml` for local Hub cleanup configs.
+
 ## 2026-12-16 — Set Christmas light schedules for Dec 2026–Jan 2027
 
 Retargets the seasonal Christmas light on/off schedules to run from 1 December 2026 through 31 January 2027 (America/Chicago).

@@ -1,0 +1,37 @@
+# Example input file for utils/delete_hub_collections.py (TOML: standard library only, Python 3.11+)
+#
+#   AAP_TOKEN=... ./utils/delete_hub_collections.py --config utils/delete_hub_collections.example.toml --dry-run
+#
+# Every key is optional. Command-line flags override values here; values here
+# override env vars. Secrets (token / password) are NOT accepted in this file --
+# set AAP_TOKEN (or AAP_USERNAME + AAP_PASSWORD) in the environment.
+# Unknown keys are rejected so typos fail fast. Keys must stay at the top level
+# (no [tables]).
+
+# --- Connection (fallback env var in parentheses) ---------------------------
+hostname = "https://aap.example.com"   # (AAP_HOSTNAME) scheme optional
+validate_certs = true                  # (AAP_VALIDATE_CERTS)
+# galaxy_api_prefix = "/api/galaxy/"   # (GALAXY_API_PREFIX)
+# page_size = 100                      # (PAGE_SIZE) starting page size; halves on 502/504
+# task_timeout = 600                   # (TASK_TIMEOUT) seconds per Pulp task
+# poll_interval = 3                    # (POLL_INTERVAL) seconds between task polls
+
+# --- Selection --------------------------------------------------------------
+# Exact repository names, or "all". Omit to pick from a list interactively.
+repositories = ["community", "staging"]
+
+# namespace.collection globs (case-insensitive). Excludes win over includes.
+# Omit include to match every collection.
+include = ["community.*", "ansible.posix"]
+exclude = ["community.general", "community.crypto"]
+
+# Only delete versions first synced into Hub on/after this date (local midnight).
+# A bare TOML date (2026-12-01) is preferred; loose strings like "12/1/2026" or
+# "Dec 1 2026" are reconciled. Omit for any date.
+since = 2026-12-01
+
+# --- Behavior ---------------------------------------------------------------
+prompt_filters = false   # true = prompt for include/exclude/since when not set here
+show_all = false         # list every matched version in the summary
+orphan_cleanup = false   # run Pulp orphan cleanup afterwards (Hub-wide) to free disk
+dry_run = true           # summary only; set false (or omit) to allow deletion
