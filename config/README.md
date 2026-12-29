@@ -13,7 +13,7 @@ Apply with [`pb_aap_config.yml`](../pb_aap_config.yml) from the repository root.
 | [networking](./networking/README.md) | `networking` | Cisco, Palo Alto, Summit Connect |
 | [linux](./linux/README.md) | `linux` | Linux/RHEL management and patching |
 | [windows](./windows/README.md) | `windows` | Windows, AD, Proxmox |
-| [hashi](./hashi/README.md) | `hashi` | HashiCorp Terraform/HCP and Vault |
+| [security](./security/README.md) | `security` | HashiCorp Terraform/HCP, Vault, and Zero Trust |
 | [aiops](./aiops/README.md) | `aiops` | AIOps + Event-Driven Ansible |
 | [business](./business/README.md) | `business` | Business process automation (BPA) |
 | [itsm](./itsm/README.md) | `itsm` | ServiceNow ITSM, OpenFlake CMDB, and Selenium demos |
@@ -37,7 +37,7 @@ ansible-playbook pb_aap_config.yml -e "domains=networking" --tags job_templates
 
 # everything
 ansible-playbook pb_aap_config.yml \
-  -e "domains=cloud,networking,linux,windows,hashi,aiops,business,itsm,apps,aap,hub"
+  -e "domains=cloud,networking,linux,windows,security,aiops,business,itsm,apps,aap,hub"
 ```
 
 Each domain README lists the files in that folder and the exact commands to scope to a single file. Each YAML var file also has a matching one-liner comment at the top.

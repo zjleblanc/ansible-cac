@@ -29,3 +29,7 @@ controller_labels_common:
     organization: Autodotes
   - name: Business
     organization: Autodotes
+  - name: Security
+    organization: Autodotes
+  - name: Zero Trust
+    organization: Autodotes

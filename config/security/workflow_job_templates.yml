@@ -1,9 +1,10 @@
-# ansible-playbook pb_aap_config.yml -e "domains=hashi" -e "skip_common=true" --tags workflow_job_templates
+# ansible-playbook pb_aap_config.yml -e "domains=security" -e "skip_common=true" --tags workflow_job_templates
 ---
-controller_workflows_hashi:
+controller_workflows_security:
   - name: Terraform // Azure Deploy and Configure Workflow
     organization: Autodotes
     labels:
+      - Security
       - Hashi
     survey_enabled: true
     survey_spec:
@@ -82,6 +83,7 @@ controller_workflows_hashi:
   - name: Terraform // HCP // Azure Deploy and Configure Workflow
     organization: Autodotes
     labels:
+      - Security
       - Hashi
     ask_variables_on_launch: true
     ask_labels_on_launch: true
@@ -309,6 +311,7 @@ controller_workflows_hashi:
   - name: Terraform // GitHub // Azure Deploy and Configure Workflow
     organization: Autodotes
     labels:
+      - Security
       - Hashi
     ask_variables_on_launch: true
     ask_labels_on_launch: true
@@ -369,6 +372,7 @@ controller_workflows_hashi:
   - name: Terraform // HCP // AWS Deploy and Configure Workflow
     organization: Autodotes
     labels:
+      - Security
       - Hashi
     survey_enabled: true
     survey_spec:

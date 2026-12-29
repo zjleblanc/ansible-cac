@@ -38,7 +38,7 @@ Need, from the user or inference:
 - **Repo URL** — GitHub (`github.com/owner/repo`) or GitLab (`gitlab.com/owner/repo`), HTTPS or SSH form.
 - **Branch/ref** — default to the repo's default branch if unstated.
 - **Playbook path(s)** — a specific file, a glob (e.g. `playbooks/aws/*.yml`), or "all playbooks" (search the whole tree for plausible playbook files — see step 3).
-- **Domain** — `common`, `cloud`, `networking`, `linux`, `windows`, `hashi`, `aiops`, `itsm`, `apps`, `aap`, `hub`, `business`.
+- **Domain** — `common`, `cloud`, `networking`, `linux`, `windows`, `security`, `aiops`, `itsm`, `apps`, `aap`, `hub`, `business`.
 - **Project name** — the AAP `project` this job template will reference.
 
 Resolving domain and project when not stated:
@@ -190,7 +190,7 @@ Rules:
 
 - **Name**: `<Prefix> // <Descriptive Name>` matching the target domain's existing naming convention (look at sibling entries in the target `job_templates.yml` — e.g. `AWS //`, `EDA //`, `Terraform //`). Ask the user to confirm/override if no convention is obvious and the play `name:` is not already suitable.
 - **`playbook`**: the path relative to the project's SCM root (the path you fetched the file at), not an absolute or repo-qualified path.
-- **`labels`**: exactly one domain label from [labels.yml](../../../config/common/labels.yml) (see [AGENTS.md](../../../AGENTS.md#domain-labels-required)) — omit entirely for `common`.
+- **`labels`**: exactly one domain label from [labels.yml](../../../config/common/labels.yml) (see [AGENTS.md](../../../AGENTS.md#domain-labels-required)) — omit entirely for `common`. For `security`, always include `Security`; add `Hashi` only for Vault/Terraform work and `Zero Trust` for Zero Trust work.
 - **`vars_prompt`** entries become `survey_spec.spec[]` items (`question_name`, `variable`, `type` mapped from `private`/`default`, `required` from `vars_prompt.private`/absence of default) with `survey_enabled: true`.
 - Omit defaults per [resource-map.md](../cac-parser/resource-map.md#controller_job_templates--controller_templates_-ansiblecontrollerjob_template): no `job_type: run`, `job_slice_count: 1`, false `ask_*`, empty `limit`/`job_tags`/`description`.
 - `extra_vars` must be a YAML dict, never a string (see [extra-vars-dict rule](../../../.cursor/rules/extra-vars-dict.mdc)).

@@ -1,13 +1,15 @@
-# ansible-playbook pb_aap_config.yml -e "domains=hashi" -e "skip_common=true" --tags inventories
+# ansible-playbook pb_aap_config.yml -e "domains=security" -e "skip_common=true" --tags inventories
 ---
-controller_inventories_hashi:
+controller_inventories_security:
   - name: Ansible-Terraform Inventory
     organization: Autodotes
     description: Demo using Ansible and Terraform
     labels:
+      - Security
       - Hashi
   - name: Ansible-HCP Inventory
     organization: Autodotes
     description: Demo using Ansible and Terraform Enterprise (HCP)
     labels:
+      - Security
       - Hashi

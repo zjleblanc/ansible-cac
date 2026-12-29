@@ -85,12 +85,12 @@
       when: "'windows' in selected_domains"
       tags: always
 
-    - name: Include hashi configuration
+    - name: Include security configuration
       ansible.builtin.include_vars:
-        dir: config/hashi
+        dir: config/security
         extensions: [yml, yaml]
         ignore_files: "{{ domain_ignore_files }}"
-      when: "'hashi' in selected_domains"
+      when: "'security' in selected_domains"
       tags: always
 
     - name: Include aiops configuration

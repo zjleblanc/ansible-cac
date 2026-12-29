@@ -1,6 +1,6 @@
-# ansible-playbook pb_aap_config.yml -e "domains=hashi" -e "skip_common=true" --tags inventory_sources
+# ansible-playbook pb_aap_config.yml -e "domains=security" -e "skip_common=true" --tags inventory_sources
 ---
-controller_inventory_sources_hashi:
+controller_inventory_sources_security:
   - name: Azure Open Environment
     description: Azure VMs in open environment (all resource groups)
     inventory: Ansible-Terraform Inventory

@@ -124,7 +124,7 @@ Never commit real secrets from API `inputs` (`$encrypted$` or plaintext).
 | `enabled_var`, `enabled_value`, `host_filter`, `limit`, `scm_branch`, `source_path`, `description` | `""` |
 | `source_vars` | `{}` / null / empty |
 
-Prefer matching the **lean** style of nearby domain entries (hashi sources are name-first and shorter; common sources historically included more empty fields — still prefer omitting empties for new entries).
+Prefer matching the **lean** style of nearby domain entries (security sources are name-first and shorter; common sources historically included more empty fields — still prefer omitting empties for new entries).
 
 ### `controller_workflows` → `controller_workflows_*` (`ansible.controller.workflow_job_template`)
 
@@ -191,7 +191,7 @@ Use `ansible.eda.*`, `ansible.hub.*`, and `ansible.platform.*` module docs (plus
 | Cisco, Palo Alto, Summit Connect, Network | `networking` |
 | Linux, RHEL, Satellite, Lockdown | `linux` |
 | Windows, Proxmox, AD, SQL | `windows` |
-| Terraform, HCP, Vault, Hashi | `hashi` |
+| Terraform, HCP, Vault, Hashi, Zero Trust | `security` |
 | EDA, AIOps, Dynatrace remediation workflows | `aiops` |
 | ServiceNow, OpenFlake, Selenium (SNOW demos) | `itsm` |
 | SSL/ACME, Kasa, CyberArk, OPA, Lab DNS | `apps` |

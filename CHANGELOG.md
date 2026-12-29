@@ -1,5 +1,26 @@
 # Changelog
 
+## 2026-12-29 — Rename hashi domain to security
+
+Renames the HashiCorp/Zero Trust domain folder to `security` so Vault, Terraform/HCP, and Zero Trust demos share one domain under a `Security` label, with specialty `Hashi` / `Zero Trust` labels only where they apply. AAP object names are unchanged.
+
+### Domains
+
+- [security](config/security/README.md) — HashiCorp Terraform/HCP, Vault, and Zero Trust (renamed from `hashi`).
+
+### Resources
+
+| Type | Name | Description | Domain | |
+|------|------|-------------|--------|------------|
+| Label | Security | Domain label for security-domain resources | common | [🕵️](config/common/labels.yml#L32-L33) |
+| | Zero Trust | Specialty label for Zero Trust demos | common | [🕵️](config/common/labels.yml#L34-L35) |
+
+### Changed
+- Renamed `config/hashi/` → `config/security/` and wildcard suffixes `_hashi` → `_security`; `domains=security` selects the folder.
+- Labelable security resources now carry `Security`; keep `Hashi` only for Vault/Terraform/HCP work; add `Zero Trust` on Zero Trust work (`Vault // OIDC // Demo` gets all three).
+- Dropped `Hashi` from `Demo // Using ansible-vault` (ansible-vault, not HashiCorp Vault).
+- Updated `pb_aap_config.yml`, domain indexes, mkdocs, and agent skills for the rename.
+
 ## 2026-12-29 — Add keep-last version window to Hub collection delete utility
 
 Adds a `--keep-last N` / `keep_last` window that keeps the N highest versions of each in-focus collection per repository and deletes the rest. The version window is now one set per run: a date range (`since` / `before`) or `keep_last`, never both.

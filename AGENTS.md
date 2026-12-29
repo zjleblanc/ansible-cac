@@ -26,7 +26,7 @@ config/<domain>/*.yml  →  include_vars (when domain in `domains` list)  →  d
 | `networking` | `networking` | Cisco / Palo Alto / Summit Connect |
 | `linux` | `linux` | Linux/RHEL, lockdown, satellite-related exclusive resources |
 | `windows` | `windows` | Windows / AD / Proxmox exclusive resources |
-| `hashi` | `hashi` | HashiCorp Terraform / HCP / Vault |
+| `security` | `security` | HashiCorp Terraform / HCP / Vault + Zero Trust |
 | `aiops` | `aiops` | EDA controller JTs/workflows + EDA component vars (`eda_*_aiops`) |
 | `business` | `business` | Business process automation (BPA) |
 | `itsm` | `itsm` | ServiceNow / OpenFlake ITSM + Selenium JTs (deps usually in common) |
@@ -89,7 +89,7 @@ exactly **one** domain label matching their `config/<domain>/` folder. Definitio
 | `networking` | `Network` |
 | `linux` | `Linux` |
 | `windows` | `Windows` |
-| `hashi` | `Hashi` |
+| `security` | `Security` |
 | `aiops` | `AIOps` |
 | `itsm` | `ITSM` (OpenFlake-named resources use `OpenFlake` instead) |
 | `apps` | `Apps` |
@@ -103,6 +103,7 @@ Rules:
 - When adding a **new** domain, add its label to `config/common/labels.yml` (Autodotes org unless another org is required) before referencing it.
 - If the domain label is missing from `labels.yml`, add it there (merge with existing entries; do not duplicate).
 - **Exception — cross-domain integration labels:** `ITSM` and `OpenFlake` may additionally be applied *alongside* another domain's label (e.g. `Cloud`) on job templates/workflows in other domains that directly integrate with ServiceNow/OpenFlake (such as the `cloud` provisioning/decommission workflows). Use `ITSM` for generic ServiceNow integration and `OpenFlake` for OpenFlake-specific variants.
+- **Exception — security specialty labels:** In `config/security/`, always apply the `Security` domain label. Additionally apply `Hashi` only on resources clearly related to HashiCorp Vault or Terraform/HCP, and `Zero Trust` on Zero Trust work. Both specialty labels may appear together when both apply (e.g. Vault OIDC Zero Trust demos).
 
 Example:
 
@@ -134,8 +135,9 @@ Examples of common (shared) definitions:
 Examples of domain-local definitions:
 
 - Network Mgmt project → `networking`
-- Terraform Mgmt project → `hashi`
-- HashiCorp Vault credentials / Vault // job templates → `hashi`
+- Terraform Mgmt project → `security`
+- HashiCorp Vault credentials / Vault // job templates → `security`
+- Zero Trust project / OIDC demos → `security`
 - Event-Driven Demos project → `aiops`
 
 **Schedules are not global.** A schedule belongs in the same domain as the job template (or workflow) it targets (`unified_job_template`).

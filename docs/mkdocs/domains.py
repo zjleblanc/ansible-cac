@@ -9,7 +9,7 @@ from pathlib import Path
 _LABEL_OVERRIDES = {
     "aap": "AAP",
     "aiops": "AIOps",
-    "hashi": "HashiCorp",
+    "security": "Security",
     "itsm": "ITSM",
 }
 

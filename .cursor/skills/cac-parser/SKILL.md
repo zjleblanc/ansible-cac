@@ -58,7 +58,7 @@ Map to the CaC variable family via [resource-map.md](resource-map.md). If ambigu
 
 ### 2. Choose domain and vars file
 
-Domains: `common`, `cloud`, `networking`, `linux`, `windows`, `hashi`, `aiops`, `itsm`, `apps`, `aap`, `hub`.
+Domains: `common`, `cloud`, `networking`, `linux`, `windows`, `security`, `aiops`, `itsm`, `apps`, `aap`, `hub`.
 
 Placement rules (from AGENTS.md):
 
@@ -134,7 +134,7 @@ For **job templates**, **workflow job templates**, and **inventories** placed ou
 | `networking` | `Network` |
 | `linux` | `Linux` |
 | `windows` | `Windows` |
-| `hashi` | `Hashi` |
+| `security` | `Security` |
 | `aiops` | `AIOps` |
 | `itsm` | `ITSM` (OpenFlake-named resources use `OpenFlake` instead) |
 | `apps` | `Apps` |
@@ -143,6 +143,7 @@ For **job templates**, **workflow job templates**, and **inventories** placed ou
 - Objects in `common`: omit `labels` (no `Common` label).
 - Ensure the label exists in [`config/common/labels.yml`](../../../config/common/labels.yml); add it there if missing.
 - New domain folder: add the label definition before referencing it.
+- **`security` specialty labels:** always include `Security`. Also add `Hashi` only for HashiCorp Vault or Terraform/HCP-related objects, and `Zero Trust` for Zero Trust work (both may combine).
 
 ### 5. Drop omit-able defaults
 

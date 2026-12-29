@@ -1,10 +1,11 @@
-# ansible-playbook pb_aap_config.yml -e "domains=hashi" -e "skip_common=true" --tags job_templates
+# ansible-playbook pb_aap_config.yml -e "domains=security" -e "skip_common=true" --tags job_templates
 ---
-controller_templates_hashi:
+controller_templates_security:
   - name: Terraform // HCP // Azure Web Demo Deploy
     organization: Autodotes
     description: Deploy web demo to Azure using terraform modules
     labels:
+      - Security
       - Hashi
     project: Terraform Mgmt
     playbook: azure_create_web_demo_hcp/ansible/tf_ops.yml
@@ -46,6 +47,7 @@ controller_templates_hashi:
     organization: Autodotes
     description: Configure webservers provisioned by Terraform
     labels:
+      - Security
       - Hashi
     project: Terraform Mgmt
     playbook: azure_create_web_demo_hcp/ansible/configure_web.yml
@@ -57,6 +59,7 @@ controller_templates_hashi:
     organization: Autodotes
     description: Deploy web demo to Azure using terraform modules
     labels:
+      - Security
       - Hashi
     project: Terraform Mgmt
     playbook: azure_create_web_demo/ansible/tf_ops.yml
@@ -91,6 +94,7 @@ controller_templates_hashi:
     organization: Autodotes
     description: Configure webservers provisioned by Terraform
     labels:
+      - Security
       - Hashi
     project: Terraform Mgmt
     playbook: azure_create_web_demo/ansible/configure_web.yml
@@ -102,6 +106,7 @@ controller_templates_hashi:
     organization: Autodotes
     description: Deploy web demo to AWS using terraform modules
     labels:
+      - Security
       - Hashi
     project: Terraform Mgmt
     playbook: aws_create_web_demo_hcp/ansible/tf_ops.yml
@@ -143,6 +148,7 @@ controller_templates_hashi:
     organization: Autodotes
     description: Configure webservers provisioned by Terraform
     labels:
+      - Security
       - Hashi
     project: Terraform Mgmt
     playbook: aws_create_web_demo_hcp/ansible/configure_web.yml
@@ -154,6 +160,7 @@ controller_templates_hashi:
     organization: Autodotes
     description: Orchestrate a Terraform run based on GitHub action
     labels:
+      - Security
       - Hashi
     project: Terraform Mgmt
     playbook: azure_create_web_demo_tfe_aap/ansible/tfe_run.yml
@@ -166,6 +173,7 @@ controller_templates_hashi:
     organization: Autodotes
     description: Configure webservers provisioned by Terraform
     labels:
+      - Security
       - Hashi
     project: Terraform Mgmt
     playbook: azure_create_web_demo_tfe_aap/ansible/configure_web.yml
@@ -175,6 +183,7 @@ controller_templates_hashi:
       - AAP (tf)
   - name: Vault // Install
     labels:
+      - Security
       - Hashi
     project: Cloud Mgmt
     playbook: playbooks/vault/install_vault.yml
@@ -235,6 +244,7 @@ controller_templates_hashi:
           variable: vault_secure_log
   - name: Vault // Per-host Credential Lookup
     labels:
+      - Security
       - Hashi
     project: Cloud Mgmt
     playbook: demos/vault_per_host.yml
@@ -287,6 +297,7 @@ controller_templates_hashi:
           variable: vault_secure_logging
   - name: Legacy // Hashi
     labels:
+      - Security
       - Hashi
     project: Linux Mgmt
     playbook: playbooks/legacy_hashi.yml
@@ -295,7 +306,7 @@ controller_templates_hashi:
     job_slice_count: 1
   - name: Demo // Using ansible-vault
     labels:
-      - Hashi
+      - Security
     project: Linux Mgmt
     playbook: demos/vault_demo.yml
     inventory: Autodotes Lab
@@ -308,6 +319,8 @@ controller_templates_hashi:
     organization: Autodotes
     description: Demonstrate the Vault integration with AAP as an OIDC provider. Choose a credential based on expected allow/deny outcome.
     labels:
+      - Security
+      - Zero Trust
       - Hashi
     project: Zero Trust
     playbook: playbooks/pb_demo_oidc.yml

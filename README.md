@@ -14,7 +14,7 @@ Configuration is organized by **domain** under `config/`. Shared fundamentals li
 │   ├── networking/   # Cisco, Palo Alto
 │   ├── linux/        # Linux/RHEL management and patching
 │   ├── windows/      # Windows, AD, Proxmox
-│   ├── hashi/        # HashiCorp Terraform/HCP + Vault
+│   ├── security/     # HashiCorp Terraform/HCP + Vault + Zero Trust
 │   ├── aiops/        # EDA + AIOps (controller JTs + EDA component)
 │   ├── business/     # Business process automation (BPA)
 │   ├── itsm/         # ServiceNow ITSM + OpenFlake CMDB
@@ -139,7 +139,7 @@ ansible-playbook pb_aap_config.yml -e "domains=networking" --tags projects,crede
 
 # Apply everything
 ansible-playbook pb_aap_config.yml \
-  -e "domains=cloud,networking,linux,windows,hashi,aiops,business,itsm,apps,aap,hub"
+  -e "domains=cloud,networking,linux,windows,security,aiops,business,itsm,apps,aap,hub"
 ```
 
 If `ANSIBLE_VAULT_PASSWORD_FILE` (or another vault config) is not set, add `--ask-vault-pass` or `--vault-password-file <path>` when encrypted `vars/` files are required.
