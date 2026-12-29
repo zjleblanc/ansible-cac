@@ -25,13 +25,16 @@ repositories = ["community", "staging"]
 include = ["community.*", "ansible.posix"]
 exclude = ["community.general", "community.crypto"]
 
-# Only delete versions first synced into Hub on/after this date (local midnight).
+# Date window, compared against when Hub first synced each version (pulp_created).
+# since  = on/after local midnight of this date (inclusive)
+# before = before local midnight of this date (exclusive); must be later than since
 # A bare TOML date (2026-12-01) is preferred; loose strings like "12/1/2026" or
-# "Dec 1 2026" are reconciled. Omit for any date.
+# "Dec 1 2026" are reconciled. Omit either for an open-ended window.
 since = 2026-12-01
+# before = 2027-01-01
 
 # --- Behavior ---------------------------------------------------------------
-prompt_filters = false   # true = prompt for include/exclude/since when not set here
+prompt_filters = false   # true = prompt for include/exclude/since/before when not set here
 show_all = false         # list every matched version in the summary
 orphan_cleanup = false   # run Pulp orphan cleanup afterwards (Hub-wide) to free disk
 dry_run = true           # summary only; set false (or omit) to allow deletion

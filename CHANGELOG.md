@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-29 — Add before-date window to Hub collection delete utility
+
+Adds an exclusive `--before` / `before` date so operators can target a closed sync window (for example all of November via `--since 2026-11-01 --before 2026-12-01`).
+
+### Changed
+- `utils/delete_hub_collections.py`: `--before` / `-b` (and config `before`) filters versions with `pulp_created` strictly before local midnight; validates that before is later than since; prompts and summary cover both ends of the window.
+- `utils/delete_hub_collections.ex.toml`: document optional `before` alongside `since`.
+
 ## 2026-12-29 — Add Automation Hub collection delete utility
 
 Adds a standalone script to bulk-remove collection versions from chosen Automation Hub repositories, with glob include/exclude filters and an optional "synced since" date, showing a summary before confirmation. Removals are repository-scoped (Pulp `modify/`), unlike Galaxy v3 version DELETE.

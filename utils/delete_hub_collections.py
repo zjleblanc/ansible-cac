@@ -3,7 +3,7 @@
 """Delete collection versions from selected Automation Hub repositories.
 
 Flow: list repositories -> multi-select -> optional include/exclude globs
-(``namespace.collection``) -> optional "since" date -> summary -> confirm
+(``namespace.collection``) -> optional "since" / "before" dates -> summary -> confirm
 -> remove content from each repository.
 
 Removal is **repository-scoped**: each selected repository gets a new
@@ -21,7 +21,10 @@ Usage:
     ./utils/delete_hub_collections.py -r community -r staging \\
         --include 'community.*' --exclude 'community.general' --since 2026-12-01
 
-    # Inputs from a config file (see delete_hub_collections.example.toml)
+    # Only versions synced during November 2026
+    ./utils/delete_hub_collections.py -r community --since 2026-11-01 --before 2026-12-01
+
+    # Inputs from a config file (see delete_hub_collections.ex.toml)
     ./utils/delete_hub_collections.py --config my_cleanup.toml --dry-run
 
     # Check host, credentials, Galaxy prefix and repository access only
@@ -29,13 +32,13 @@ Usage:
 
 Config file (--config): format chosen by extension, parsed with the
     standard library only --
-    .toml   tomllib (Python 3.11+); see delete_hub_collections.example.toml
+    .toml   tomllib (Python 3.11+); see delete_hub_collections.ex.toml
     .json   json; same keys as the TOML example
     Sets any input below. Precedence: command line > config file > env vars
     > defaults. Secrets (token/password) are not accepted in the file --
     keep them in env vars. When a config file is used, filters that it does
     not set are left empty rather than prompted for (set
-    ``prompt_filters: true`` to prompt). Repositories that it does not set
+    ``prompt_filters = true`` to prompt). Repositories that it does not set
     are still prompted for.
 
 Env vars (same as the config-as-code process, see README.md):
@@ -54,9 +57,12 @@ Env vars (same as the config-as-code process, see README.md):
                                      (default: 100; halved automatically on
                                      gateway timeouts, down to 10)
 
-"Since" semantics: a collection version matches when its content unit's
-``pulp_created`` timestamp (when Hub first downloaded/uploaded that version)
-is on or after local midnight of the given date. If the same version already
+Date semantics: dates are compared against each collection version content
+unit's ``pulp_created`` timestamp (when Hub first downloaded/uploaded that
+version). ``since`` matches on or after local midnight of its date
+(inclusive); ``before`` matches strictly before local midnight of its date
+(exclusive), so ``--since 2026-11-01 --before 2026-12-01`` is all of
+November. Both accept the same loose date formats. If the same version already
 existed in Hub (e.g. synced into another repository earlier), the original
 creation time is what counts.
 
@@ -481,23 +487,32 @@ def prompt_patterns(label: str, example: str) -> list[str]:
     return split_patterns([text]) if text else []
 
 
-def prompt_since() -> dt.date | None:
+def prompt_date(label: str, question: str, allow_future: bool,
+                after: dt.date | None = None) -> dt.date | None:
     while True:
-        text = ask("Only delete versions synced since (YYYY-MM-DD) [any date]: ")
+        text = ask(f"{question} (YYYY-MM-DD) [any date]: ")
         if not text:
             return None
         try:
-            return resolve_since(text, interactive=True)
+            d = resolve_date(text, label, interactive=True, allow_future=allow_future)
+            check_range(after, d)
+            return d
         except ValueError as e:
             log_warn(str(e))
 
 
-def resolve_since(text: str, interactive: bool) -> dt.date:
+def check_range(since: dt.date | None, before: dt.date | None) -> None:
+    if since and before and before <= since:
+        raise ValueError(f"before ({before.isoformat()}) must be later than since "
+                         f"({since.isoformat()}); the range would match nothing")
+
+
+def resolve_date(text: str, label: str, interactive: bool, allow_future: bool = False) -> dt.date:
     d, notes = parse_since(text)
     for n in notes:
-        log_info(f"date: {n} -> {d.isoformat()}")
-    if d > dt.date.today():
-        raise ValueError(f"{d.isoformat()} is in the future")
+        log_info(f"{label}: {n} -> {d.isoformat()}")
+    if d > dt.date.today() and not allow_future:
+        raise ValueError(f"{label} {d.isoformat()} is in the future")
     if notes and interactive:
         if ask(f"  Use {d.isoformat()}? [Y/n]: ", "y").lower() not in ("y", "yes"):
             raise ValueError("date not accepted; try again")
@@ -525,7 +540,7 @@ def version_key(v: str):
 
 
 def collect_targets(client: HubClient, repo: dict, include: list[str], exclude: list[str],
-                    since: dt.datetime | None) -> list[dict]:
+                    since: dt.datetime | None, before: dt.datetime | None) -> list[dict]:
     version_href = repo.get("latest_version_href")
     if not version_href:
         return []
@@ -542,8 +557,12 @@ def collect_targets(client: HubClient, repo: dict, include: list[str], exclude: 
         fqcn = f"{row['namespace']}.{row['name']}"
         if not matches(fqcn, include, exclude):
             continue
-        if since and parse_ts(row["pulp_created"]) < since:
-            continue
+        if since or before:
+            created = parse_ts(row["pulp_created"])
+            if since and created < since:
+                continue
+            if before and created >= before:
+                continue
         row["fqcn"] = fqcn
         out.append(row)
     out.sort(key=lambda r: (r["fqcn"], version_key(r["version"])))
@@ -553,12 +572,15 @@ def collect_targets(client: HubClient, repo: dict, include: list[str], exclude: 
 # --------------------------------------------------------------------------- #
 # Summary / delete
 # --------------------------------------------------------------------------- #
-def print_summary(plan: list[tuple[dict, list[dict]]], include, exclude, since_date,
+def print_summary(plan: list[tuple[dict, list[dict]]], include, exclude, since_date, before_date,
                   show_all: bool, orphan_cleanup: bool) -> int:
     heading("Delete summary")
     log_info(f"include : {', '.join(include) if include else '(all collections)'}")
     log_info(f"exclude : {', '.join(exclude) if exclude else '(none)'}")
-    log_info(f"since   : {since_date.isoformat() + ' (local midnight, by pulp_created)' if since_date else '(any date)'}")
+    log_info(f"since   : {since_date.isoformat() + ' 00:00 local, inclusive' if since_date else '(any date)'}")
+    log_info(f"before  : {before_date.isoformat() + ' 00:00 local, exclusive' if before_date else '(any date)'}")
+    if since_date or before_date:
+        log_info("          (compared against each version's pulp_created)")
     total = 0
     for repo, rows in plan:
         total += len(rows)
@@ -608,6 +630,7 @@ CONFIG_KEYS = {
     "include": (list, str),
     "exclude": (list, str),
     "since": (str, dt.date, int),
+    "before": (str, dt.date, int),
     # behavior
     "prompt_filters": bool,
     "show_all": bool,
@@ -661,9 +684,10 @@ def load_config(path: str) -> dict:
     if errors:
         raise SystemExit(f"{path}:\n  " + "\n  ".join(errors))
     # TOML turns a bare 2026-12-01 into a date; JSON may carry 20261201 as an int
-    if cfg.get("since") is not None:
-        since = cfg["since"]
-        cfg["since"] = since.isoformat() if isinstance(since, dt.date) else str(since)
+    for key in ("since", "before"):
+        if cfg.get(key) is not None:
+            value = cfg[key]
+            cfg[key] = value.isoformat() if isinstance(value, dt.date) else str(value)
     return {k: v for k, v in cfg.items() if v is not None}
 
 
@@ -741,7 +765,7 @@ def main() -> int:
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="Options not given on the command line or in --config are prompted for interactively.",
     )
-    parser.add_argument("-c", "--config", help="Input file, .toml or .json (see delete_hub_collections.example.toml)")
+    parser.add_argument("-c", "--config", help="Input file, .toml or .json (see delete_hub_collections.ex.toml)")
     parser.add_argument("--test-connection", action="store_true",
                         help="Verify host, credentials, Galaxy API prefix and repository access, then exit")
     parser.add_argument("-r", "--repository", action="append",
@@ -751,11 +775,12 @@ def main() -> int:
     parser.add_argument("-x", "--exclude", action="append",
                         help="namespace.collection glob(s) to exclude, e.g. 'ansible.posix'")
     parser.add_argument("-s", "--since", help="Only versions synced on/after this date (YYYY-MM-DD; loose formats accepted)")
+    parser.add_argument("-b", "--before", help="Only versions synced before this date, exclusive (same formats as --since)")
     filters = parser.add_mutually_exclusive_group()
     filters.add_argument("--no-prompt-filters", dest="prompt_filters", action="store_false", default=None,
-                         help="Do not prompt for include/exclude/since when not given")
+                         help="Do not prompt for include/exclude/since/before when not given")
     filters.add_argument("--prompt-filters", dest="prompt_filters", action="store_true",
-                         help="Prompt for include/exclude/since when not given (default without --config)")
+                         help="Prompt for include/exclude/since/before when not given (default without --config)")
     parser.add_argument("--show-all", action="store_true", help="List every matched version in the summary")
     parser.add_argument("--orphan-cleanup", action="store_true",
                         help="Run Pulp orphan cleanup after removal to reclaim disk space")
@@ -782,6 +807,7 @@ def main() -> int:
     include = split_patterns(args.include) if args.include else as_list(cfg.get("include"))
     exclude = split_patterns(args.exclude) if args.exclude else as_list(cfg.get("exclude"))
     since_text = args.since or cfg.get("since")
+    before_text = args.before or cfg.get("before")
     show_all = args.show_all or cfg.get("show_all", False)
     orphan_cleanup = args.orphan_cleanup or cfg.get("orphan_cleanup", False)
     dry_run = args.dry_run or cfg.get("dry_run", False)
@@ -826,39 +852,49 @@ def main() -> int:
         selected = prompt_repositories(repos)
 
     # 2. Include / exclude
-    if interactive_filters and not (include and exclude and since_text):
+    if interactive_filters and not (include and exclude and since_text and before_text):
         heading("Filters (press Enter to skip)")
     if not include and interactive_filters:
         include = prompt_patterns("Limit to", "community.*, ansible.posix")
     if not exclude and interactive_filters:
         exclude = prompt_patterns("Exclude", "community.general, cisco.*")
 
-    # 3. Since
+    # 3. Since / before
     since_date: dt.date | None = None
-    if since_text:
-        try:
-            since_date = resolve_since(since_text, interactive=sys.stdin.isatty())
-        except ValueError as e:
-            log_fail(str(e))
-            return 1
-    elif interactive_filters:
-        since_date = prompt_since()
-    since_dt = (dt.datetime.combine(since_date, dt.time.min).astimezone()
-                if since_date else None)
+    before_date: dt.date | None = None
+    tty = sys.stdin.isatty()
+    try:
+        if since_text:
+            since_date = resolve_date(since_text, "since", interactive=tty)
+        elif interactive_filters:
+            since_date = prompt_date("since", "Only delete versions synced since", allow_future=False)
+        if before_text:
+            before_date = resolve_date(before_text, "before", interactive=tty, allow_future=True)
+            check_range(since_date, before_date)
+        elif interactive_filters:
+            before_date = prompt_date("before", "Only delete versions synced before",
+                                      allow_future=True, after=since_date)
+    except ValueError as e:
+        log_fail(str(e))
+        return 1
+
+    def local_midnight(d: dt.date | None) -> dt.datetime | None:
+        return dt.datetime.combine(d, dt.time.min).astimezone() if d else None
 
     # 4. Gather + summarize
     heading("Scanning repositories")
     plan: list[tuple[dict, list[dict]]] = []
     try:
         for repo in selected:
-            rows = collect_targets(client, repo, include, exclude, since_dt)
+            rows = collect_targets(client, repo, include, exclude,
+                                   local_midnight(since_date), local_midnight(before_date))
             log_info(f"{repo['name']}: {len(rows)} matching version(s)")
             plan.append((repo, rows))
     except ApiError as e:
         log_fail(str(e))
         return 1
 
-    total = print_summary(plan, include, exclude, since_date, show_all, orphan_cleanup)
+    total = print_summary(plan, include, exclude, since_date, before_date, show_all, orphan_cleanup)
     if total == 0:
         log_info("nothing to delete")
         return 0
