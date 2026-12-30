@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-30 — Run Factotum Scan nightly instead of every few hours
+
+Retargets the Linux Factotum Scan schedule from a multi-hour interval to a single nightly run at 10pm America/Chicago.
+
+### Changed
+- `Linux // Factotum Scan // Nightly` (was `… // Every 3 Hours`): `FREQ=DAILY` at 22:00 America/Chicago instead of `INTERVAL=6;FREQ=HOURLY`.
+
 ## 2026-12-29 — Rename hashi domain to security
 
 Renames the HashiCorp/Zero Trust domain folder to `security` so Vault, Terraform/HCP, and Zero Trust demos share one domain under a `Security` label, with specialty `Hashi` / `Zero Trust` labels only where they apply. AAP object names are unchanged.

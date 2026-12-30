@@ -2,10 +2,10 @@
 ---
 # Commented schedules retained for reference; enable by uncommenting.
 controller_schedules_linux:
-  - name: Linux // Factotum Scan // Every 3 Hours
-    description: Run Factotum Scan every 3 hours
+  - name: Linux // Factotum Scan // Nightly
+    description: Run Factotum Scan nightly at 10pm CST
     unified_job_template: Linux // Factotum Scan
-    rrule: DTSTART;TZID=America/Chicago:20261208T000000 RRULE:INTERVAL=6;FREQ=HOURLY
+    rrule: DTSTART;TZID=America/Chicago:20261208T220000 RRULE:INTERVAL=1;FREQ=DAILY
 # - name: Generate Random User Activity Every 6 Hours
 #   description: Login random users to proxmox vms for demo reporting scenarios
 #   unified_job_template: Linux // User Login (Random) Workflow
